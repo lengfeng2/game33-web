@@ -1,18 +1,17 @@
 import type { Level, Position } from '@/types'
 import { TerrainGrid } from './TerrainGrid'
-import { WaterPhysics } from './WaterPhysics'
+import { FluidGrid } from './FluidGrid'
 
 export type GameEngineEvent = 'waterCollected' | 'poisonDetected' | 'victory' | 'defeat'
 
 export class GameEngine {
   private terrainGrid: TerrainGrid = new TerrainGrid()
-  private waterPhysics: WaterPhysics = new WaterPhysics()
+  private fluidGrid: FluidGrid = new FluidGrid()
   private currentLevel: Level | null = null
   private eventListeners: Map<GameEngineEvent, Set<() => void>> = new Map()
   private spoutActive: boolean = false
+  private spoutWasActive: boolean = false
   private spoutTimer: number = 0
-  private particlesSpawned: number = 0
-  private maxParticles: number = 50
   private waterCollected: number = 0
   private poisonDetected: boolean = false
   private isRunning: boolean = false
@@ -32,12 +31,12 @@ export class GameEngine {
   init(level: Level) {
     this.currentLevel = level
     this.terrainGrid.init(level)
-    this.waterPhysics.init(this.terrainGrid)
+    this.fluidGrid.init(this.terrainGrid)
     this.waterCollected = 0
     this.poisonDetected = false
     this.spoutActive = false
+    this.spoutWasActive = false
     this.spoutTimer = 0
-    this.particlesSpawned = 0
     this.isRunning = true
     this.lastTime = performance.now()
     
@@ -48,7 +47,7 @@ export class GameEngine {
     const spoutX = level.spoutPosition.x
     const spoutY = level.spoutPosition.y
     
-    for (let y = spoutY + 1; y <= spoutY + 3 && y < level.gridHeight; y++) {
+    for (let y = spoutY + 1; y <= spoutY + 4 && y < level.gridHeight; y++) {
       const cell = this.terrainGrid.getCell(spoutX, y)
       if (cell && cell.type === 'dirt') {
         this.terrainGrid.digCell(spoutX, y)
@@ -60,8 +59,8 @@ export class GameEngine {
     return this.terrainGrid
   }
 
-  getWaterPhysics(): WaterPhysics {
-    return this.waterPhysics
+  getFluidGrid(): FluidGrid {
+    return this.fluidGrid
   }
 
   getCurrentLevel(): Level | null {
@@ -78,6 +77,7 @@ export class GameEngine {
 
   startSpout() {
     this.spoutActive = true
+    this.spoutWasActive = true
   }
 
   stopSpout() {
@@ -86,15 +86,48 @@ export class GameEngine {
 
   toggleSpout() {
     this.spoutActive = !this.spoutActive
+    if (this.spoutActive) {
+      this.spoutWasActive = true
+    }
   }
 
   isSpoutActive(): boolean {
     return this.spoutActive
   }
 
-  digAt(worldX: number, worldY: number, radius: number = 1): boolean {
+  digAt(worldX: number, worldY: number, radius: number = 1): { dug: boolean; hitType: string | null } {
     const gridPos = this.terrainGrid.worldToGrid(worldX, worldY)
-    return this.terrainGrid.digArea(gridPos.x, gridPos.y, radius)
+    
+    let anyDug = false
+    let hitType: string | null = null
+
+    for (let dy = -radius; dy <= radius; dy++) {
+      for (let dx = -radius; dx <= radius; dx++) {
+        if (dx * dx + dy * dy <= radius * radius) {
+          const cellX = gridPos.x + dx
+          const cellY = gridPos.y + dy
+          
+          const cell = this.terrainGrid.getCell(cellX, cellY)
+          if (cell) {
+            if (cell.type === 'rock') {
+              hitType = 'rock'
+            } else if (cell.type === 'poison') {
+              hitType = 'poison'
+            } else if (cell.type === 'steam') {
+              hitType = 'steam'
+            } else if (cell.type === 'bathtub' || cell.type === 'spout') {
+              hitType = 'obstacle'
+            } else if (cell.type === 'dirt') {
+              if (this.terrainGrid.digCell(cellX, cellY)) {
+                anyDug = true
+              }
+            }
+          }
+        }
+      }
+    }
+
+    return { dug: anyDug, hitType }
   }
 
   update(currentTime: number) {
@@ -104,8 +137,19 @@ export class GameEngine {
     this.lastTime = currentTime
 
     this.updateSpout(deltaTime)
-    this.waterPhysics.update(deltaTime)
-    this.checkWaterCollection()
+    
+    const result = this.fluidGrid.update()
+    
+    if (result.collected > 0) {
+      this.waterCollected += result.collected
+      this.emit('waterCollected')
+    }
+    
+    if (result.poisoned && !this.poisonDetected) {
+      this.poisonDetected = true
+      this.emit('poisonDetected')
+    }
+
     this.checkGameState()
   }
 
@@ -114,58 +158,14 @@ export class GameEngine {
 
     this.spoutTimer += deltaTime
 
-    const spawnInterval = 0.12
-    if (this.spoutTimer >= spawnInterval && this.particlesSpawned < this.maxParticles) {
+    const spawnInterval = 0.08
+    if (this.spoutTimer >= spawnInterval) {
       this.spoutTimer = 0
       
-      const cellSize = this.terrainGrid.getCellSize()
       const spoutX = this.currentLevel.spoutPosition.x
       const spoutY = this.currentLevel.spoutPosition.y
-
-      const spawnX = spoutX * cellSize + cellSize * 0.5 + (Math.random() - 0.5) * (cellSize * 0.3)
-      const spawnY = spoutY * cellSize + cellSize * 0.95
-
-      const gridBelow = this.terrainGrid.getCell(spoutX, spoutY + 1)
-      if (gridBelow && (gridBelow.type === 'dirt' || gridBelow.type === 'rock')) {
-        this.terrainGrid.digCell(spoutX, spoutY + 1)
-      }
-
-      this.waterPhysics.createParticle(
-        spawnX,
-        spawnY,
-        'clean'
-      )
-      this.particlesSpawned++
-    }
-  }
-
-  private checkWaterCollection() {
-    if (!this.currentLevel) return
-
-    const particles = this.waterPhysics.getParticles()
-    
-    for (const particle of particles) {
-      if (!particle.active) continue
-
-      if (this.waterPhysics.isParticleInBathtub(particle, this.currentLevel.bathtubPosition)) {
-        if (particle.type === 'clean') {
-          this.waterCollected++
-          this.emit('waterCollected')
-        } else if (particle.type === 'poison') {
-          this.poisonDetected = true
-          this.emit('poisonDetected')
-        }
-        this.waterPhysics.removeParticle(particle.id)
-      }
-
-      if (particle.type === 'poison' && !this.poisonDetected) {
-        const gridPos = this.terrainGrid.worldToGrid(particle.x, particle.y)
-        const cell = this.terrainGrid.getCell(gridPos.x, gridPos.y)
-        if (cell && cell.type === 'bathtub') {
-          this.poisonDetected = true
-          this.emit('poisonDetected')
-        }
-      }
+      
+      this.fluidGrid.addWater(spoutX, spoutY + 1, 0.3, 'clean')
     }
   }
 
@@ -184,10 +184,8 @@ export class GameEngine {
       return
     }
 
-    const particles = this.waterPhysics.getParticles()
-    const activeParticles = particles.filter(p => p.active)
-    
-    if (!this.spoutActive && activeParticles.length === 0 && this.particlesSpawned > 0) {
+    const waterCells = this.fluidGrid.getAllWaterCells()
+    if (this.spoutWasActive && !this.spoutActive && waterCells.length === 0) {
       if (this.waterCollected < this.currentLevel.requiredWater) {
         this.emit('defeat')
         this.isRunning = false
@@ -228,12 +226,11 @@ export class GameEngine {
 
   reset() {
     this.terrainGrid.reset()
-    this.waterPhysics.reset()
+    this.fluidGrid.reset()
     this.currentLevel = null
     this.isRunning = false
     this.waterCollected = 0
     this.poisonDetected = false
     this.spoutActive = false
-    this.particlesSpawned = 0
   }
 }
