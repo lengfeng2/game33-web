@@ -40,6 +40,20 @@ export class GameEngine {
     this.particlesSpawned = 0
     this.isRunning = true
     this.lastTime = performance.now()
+    
+    this.ensureSpoutPath(level)
+  }
+
+  private ensureSpoutPath(level: Level) {
+    const spoutX = level.spoutPosition.x
+    const spoutY = level.spoutPosition.y
+    
+    for (let y = spoutY + 1; y <= spoutY + 3 && y < level.gridHeight; y++) {
+      const cell = this.terrainGrid.getCell(spoutX, y)
+      if (cell && cell.type === 'dirt') {
+        this.terrainGrid.digCell(spoutX, y)
+      }
+    }
   }
 
   getTerrainGrid(): TerrainGrid {
@@ -100,19 +114,25 @@ export class GameEngine {
 
     this.spoutTimer += deltaTime
 
-    const spawnInterval = 0.15
+    const spawnInterval = 0.12
     if (this.spoutTimer >= spawnInterval && this.particlesSpawned < this.maxParticles) {
       this.spoutTimer = 0
       
-      const spoutWorldPos = this.terrainGrid.gridToWorld(
-        this.currentLevel.spoutPosition.x,
-        this.currentLevel.spoutPosition.y
-      )
+      const cellSize = this.terrainGrid.getCellSize()
+      const spoutX = this.currentLevel.spoutPosition.x
+      const spoutY = this.currentLevel.spoutPosition.y
 
-      const offsetX = (Math.random() - 0.5) * 10
+      const spawnX = spoutX * cellSize + cellSize * 0.5 + (Math.random() - 0.5) * (cellSize * 0.3)
+      const spawnY = spoutY * cellSize + cellSize * 0.95
+
+      const gridBelow = this.terrainGrid.getCell(spoutX, spoutY + 1)
+      if (gridBelow && (gridBelow.type === 'dirt' || gridBelow.type === 'rock')) {
+        this.terrainGrid.digCell(spoutX, spoutY + 1)
+      }
+
       this.waterPhysics.createParticle(
-        spoutWorldPos.x + offsetX,
-        spoutWorldPos.y + 15,
+        spawnX,
+        spawnY,
         'clean'
       )
       this.particlesSpawned++

@@ -9,16 +9,17 @@ const defaultLevels: Level[] = [
     gridWidth: 16,
     gridHeight: 12,
     cellSize: 40,
-    spoutPosition: { x: 2, y: 1 },
+    spoutPosition: { x: 2, y: 0 },
     bathtubPosition: { x: 13, y: 10 },
     dirtCells: [
-      ...generateRect(3, 2, 8, 8),
-      ...generateRect(10, 4, 4, 6)
+      ...generateRect(0, 1, 16, 1),
+      ...generateRect(0, 2, 1, 10),
+      ...generateRect(1, 3, 12, 6),
+      ...generateRect(13, 8, 3, 3),
     ],
     rockCells: [
-      { x: 7, y: 3 },
-      { x: 7, y: 4 },
-      { x: 7, y: 5 }
+      { x: 14, y: 7 },
+      { x: 15, y: 7 },
     ],
     poisonCells: [],
     steamCells: [],
@@ -33,23 +34,26 @@ const defaultLevels: Level[] = [
     gridWidth: 16,
     gridHeight: 12,
     cellSize: 40,
-    spoutPosition: { x: 2, y: 1 },
+    spoutPosition: { x: 2, y: 0 },
     bathtubPosition: { x: 13, y: 10 },
     dirtCells: [
-      ...generateRect(3, 2, 10, 8),
-      ...generateRect(8, 4, 2, 3)
+      ...generateRect(0, 1, 16, 1),
+      ...generateRect(0, 2, 1, 10),
+      ...generateRect(1, 3, 14, 6),
+      ...generateRect(13, 8, 3, 3),
     ],
     rockCells: [
-      { x: 5, y: 4 },
-      { x: 5, y: 5 },
-      { x: 5, y: 6 },
-      { x: 11, y: 3 },
-      { x: 11, y: 4 }
-    ],
-    poisonCells: [
+      { x: 7, y: 3 },
+      { x: 7, y: 4 },
       { x: 7, y: 5 },
       { x: 7, y: 6 },
-      { x: 7, y: 7 }
+      { x: 14, y: 7 },
+      { x: 15, y: 7 },
+    ],
+    poisonCells: [
+      { x: 5, y: 5 },
+      { x: 5, y: 6 },
+      { x: 5, y: 7 },
     ],
     steamCells: [],
     requiredWater: 4,
@@ -63,28 +67,32 @@ const defaultLevels: Level[] = [
     gridWidth: 16,
     gridHeight: 12,
     cellSize: 40,
-    spoutPosition: { x: 2, y: 1 },
+    spoutPosition: { x: 2, y: 0 },
     bathtubPosition: { x: 13, y: 10 },
     dirtCells: [
-      ...generateRect(3, 2, 10, 8),
-      ...generateRect(5, 3, 2, 2),
-      ...generateRect(9, 5, 2, 2)
+      ...generateRect(0, 1, 16, 1),
+      ...generateRect(0, 2, 1, 10),
+      ...generateRect(1, 3, 14, 6),
+      ...generateRect(13, 8, 3, 3),
     ],
     rockCells: [
+      { x: 6, y: 3 },
       { x: 6, y: 4 },
       { x: 6, y: 5 },
-      { x: 6, y: 6 },
+      { x: 10, y: 3 },
       { x: 10, y: 4 },
-      { x: 10, y: 5 }
+      { x: 10, y: 5 },
+      { x: 14, y: 7 },
+      { x: 15, y: 7 },
     ],
     poisonCells: [
       { x: 4, y: 6 },
-      { x: 4, y: 7 }
+      { x: 4, y: 7 },
     ],
     steamCells: [
       { x: 8, y: 5 },
       { x: 8, y: 6 },
-      { x: 8, y: 7 }
+      { x: 8, y: 7 },
     ],
     requiredWater: 5,
     unlocked: false,
@@ -97,30 +105,32 @@ const defaultLevels: Level[] = [
     gridWidth: 16,
     gridHeight: 12,
     cellSize: 40,
-    spoutPosition: { x: 2, y: 1 },
+    spoutPosition: { x: 2, y: 0 },
     bathtubPosition: { x: 13, y: 10 },
     dirtCells: [
-      ...generateRect(3, 2, 3, 3),
-      ...generateRect(6, 4, 3, 3),
-      ...generateRect(10, 2, 3, 8),
-      ...generateRect(5, 7, 5, 3)
+      ...generateRect(0, 1, 16, 1),
+      ...generateRect(0, 2, 1, 10),
+      ...generateRect(1, 3, 5, 3),
+      ...generateRect(1, 5, 14, 4),
+      ...generateRect(13, 8, 3, 3),
     ],
     rockCells: [
       { x: 5, y: 2 },
       { x: 5, y: 3 },
-      { x: 8, y: 5 },
-      { x: 8, y: 6 },
+      { x: 5, y: 4 },
+      { x: 9, y: 6 },
       { x: 9, y: 7 },
-      { x: 9, y: 8 }
+      { x: 14, y: 7 },
+      { x: 15, y: 7 },
     ],
     poisonCells: [
       { x: 7, y: 6 },
       { x: 7, y: 7 },
-      { x: 7, y: 8 }
+      { x: 7, y: 8 },
     ],
     steamCells: [
-      { x: 11, y: 4 },
-      { x: 11, y: 5 }
+      { x: 11, y: 5 },
+      { x: 11, y: 6 },
     ],
     requiredWater: 6,
     unlocked: false,
@@ -133,34 +143,37 @@ const defaultLevels: Level[] = [
     gridWidth: 16,
     gridHeight: 12,
     cellSize: 40,
-    spoutPosition: { x: 2, y: 1 },
+    spoutPosition: { x: 2, y: 0 },
     bathtubPosition: { x: 13, y: 10 },
     dirtCells: [
-      ...generateRect(3, 2, 10, 8),
-      ...generateRect(4, 3, 2, 2),
-      ...generateRect(7, 3, 2, 2),
-      ...generateRect(10, 3, 2, 2),
-      ...generateRect(5, 6, 6, 2)
+      ...generateRect(0, 1, 16, 1),
+      ...generateRect(0, 2, 1, 10),
+      ...generateRect(1, 3, 14, 6),
+      ...generateRect(13, 8, 3, 3),
     ],
     rockCells: [
-      { x: 6, y: 3 },
-      { x: 6, y: 4 },
-      { x: 6, y: 5 },
-      { x: 9, y: 3 },
-      { x: 9, y: 4 },
-      { x: 9, y: 5 },
+      { x: 4, y: 3 },
+      { x: 4, y: 4 },
+      { x: 4, y: 5 },
+      { x: 8, y: 3 },
+      { x: 8, y: 4 },
+      { x: 8, y: 5 },
+      { x: 12, y: 3 },
+      { x: 12, y: 4 },
       { x: 12, y: 5 },
-      { x: 12, y: 6 }
+      { x: 14, y: 7 },
+      { x: 15, y: 7 },
     ],
     poisonCells: [
-      { x: 5, y: 5 },
-      { x: 8, y: 5 },
-      { x: 11, y: 5 }
+      { x: 6, y: 5 },
+      { x: 6, y: 6 },
+      { x: 10, y: 5 },
+      { x: 10, y: 6 },
     ],
     steamCells: [
       { x: 7, y: 7 },
       { x: 8, y: 7 },
-      { x: 9, y: 7 }
+      { x: 9, y: 7 },
     ],
     requiredWater: 7,
     unlocked: false,
